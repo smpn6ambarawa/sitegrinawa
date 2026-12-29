@@ -183,6 +183,7 @@
 #app footer button:hover,#app footer .cepat button:hover{color:var(--g)}
 @media (max-width:900px){#app footer .kaki{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){#app footer{text-align:left}#app footer .kaki{grid-template-columns:1fr;gap:24px}}
+#app .galeri.prestasi img,#app .galeri.prestasi .gbr{aspect-ratio:3/4;object-fit:contain;background:#fff}
 </style>
 <script>
 (function(){
@@ -217,7 +218,7 @@ const readFile=async file=>{
 const upload=async file=>(await api('upload',{file:await readFile(file)})).url;
 const area=(n,l,v='',extra='')=>`<label>${l}<textarea name="${n}" rows="4" ${extra}>${esc(v)}</textarea></label>`;
 const pick=(n,l)=>field(n,l,'file','accept="image/*"');
-const news=a=>a.length?`<div class="grid tiga">${a.map(b=>`<div class="card">${img(b.foto)?`<img class="foto" src="${img(b.foto)}" alt="">`:''}<small>${esc(b.tanggal)}</small><h3>${esc(b.judul)}</h3><p>${esc(b.ringkasan||b.isi.slice(0,120)+'...')}</p>${url(b.link)?tombol(b.link):`<button class="btn" data-baca="${esc(b.id)}">Selengkapnya</button>`}</div>`).join('')}</div>`:'<p>Belum ada berita.</p>';
+const news=a=>a.length?`<div class="grid tiga">${a.map(b=>`<div class="card">${img(b.foto)?`<img class="foto" src="${img(b.foto)}" alt="">`:''}<small>${esc(b.tanggal)}</small><h3>${esc(b.judul)}</h3><p>${esc(b.ringkasan||b.isi.slice(0,120)+'...')}</p>${b.link?tombol(b.link):`<button class="btn" data-baca="${esc(b.id)}">Selengkapnya</button>`}</div>`).join('')}</div>`:'<p>Belum ada berita.</p>';
 const artikel=b=>`<article style="max-width:760px;margin:auto"><button class="btn" data-go="Berita">Kembali ke Semua Berita</button><h2>${esc(b.judul)}</h2><small>${esc(b.tanggal)}</small>${img(b.foto)?`<p><img src="${img(b.foto)}" alt="" style="border-radius:8px"></p>`:''}<p class="isi">${esc(b.isi)}</p></article>`;
 const staff=a=>a.length?`<div class="grid tiga">${a.map(x=>`<div class="card pg">${img(x.foto)?`<img src="${img(x.foto)}" alt="Foto ${esc(x.nama)}">`:`<span class="ava">${esc(x.nama.charAt(0))}</span>`}<h3>${esc(x.nama)}</h3><b>${esc(x.jabatan)}</b>${x.mapel?`<br><span>${esc(x.mapel)}</span>`:''}</div>`).join('')}</div>`:'<p>Data pegawai belum diisi.</p>';
 const barisPg=()=>'<div class="baris">'+field('nama','Nama lengkap dan gelar')+field('jabatan','Jabatan di sekolah')+field('mapel','Guru mapel (boleh kosong)','text','')+pick('fotoFile','Foto pegawai (opsional, maks. 5 MB)')+'<button type="button" class="btn" data-drop>Buang baris</button></div>';
@@ -294,14 +295,21 @@ const kaki=()=>{
   <div class="cepat"><h3>Lainnya</h3>${ke('Berita','Berita & Artikel')}${ke('E-SIN')}${ke('SPMB','Daftar SPMB')}${luar('link_kurikulum','Kurikulum')}${luar('link_siwali','SIWALI')}</div></div></footer>`;
 };
 const daftarProg=()=>{try{return JSON.parse(C.program)||[];}catch(e){return[];}};
-const barisProg=(x={judul:'',isi:'',foto:'',link:''})=>`<div class="baris prow" data-foto="${esc(x.foto)}">${field('judul','Nama program','text',`required value="${esc(x.judul)}"`)}${area('isi','Penjelasan singkat',x.isi,'required')}${field('link','Link Selengkapnya (opsional)','url',`value="${esc(x.link||'')}"`)}${img(x.foto)?`<img src="${img(x.foto)}" alt="" style="height:90px;border-radius:6px">`:''}${pick('pfoto',x.foto?'Ganti foto program':'Foto program')}<button type="button" class="btn" data-pdrop>Buang program</button></div>`;
+const barisProg=(x={judul:'',isi:'',foto:'',link:''})=>`<div class="baris prow" data-foto="${esc(x.foto)}">${field('judul','Nama program','text',`required value="${esc(x.judul)}"`)}${area('isi','Penjelasan singkat',x.isi,'required')}${pilihTujuan('link','Tombol Selengkapnya',x.link||'')}${img(x.foto)?`<img src="${img(x.foto)}" alt="" style="height:90px;border-radius:6px">`:''}${pick('pfoto',x.foto?'Ganti foto program':'Foto program')}<button type="button" class="btn" data-pdrop>Buang program</button></div>`;
 const daftarStat=()=>{try{return JSON.parse(C.statistik)||[];}catch(e){return[];}};
 const barisStat=(x={angka:'',label:'',ikon:''})=>`<div class="baris srow" data-ikon="${esc(x.ikon)}">${field('angka','Angka atau teks utama','text',`required value="${esc(x.angka)}"`)}${field('label','Keterangan','text',`required value="${esc(x.label)}"`)}${img(x.ikon)?`<img src="${img(x.ikon)}" alt="" style="height:40px">`:''}${field('ikon','Ikon GIF kecil (maks. 5 MB)','file','accept="image/gif"')}<button type="button" class="btn" data-sdrop>Buang</button></div>`;
 const SUB=[['Profil','Profil dan Makna Logo'],['Visi & Misi','Visi & Misi'],['Sejarah','Sejarah'],['Guru & Tendik','Guru & Tendik'],['Kontak','Kontak']];
-const tombol=(u,go)=>url(u)?`<a class="btn" href="${url(u)}" target="_blank" rel="noopener">Selengkapnya</a>`:go?`<button class="btn" data-go="${go}">Selengkapnya</button>`:'<button class="btn" data-link="kosong">Selengkapnya</button>';
+const TUJUAN=()=>[...SUB.map(x=>['go:'+x[0],'Tentang Kami: '+x[1]]),...Object.entries(HAL).flatMap(([g,a])=>a.map(x=>[x[2]?'link:'+x[2]:'go:'+x[1],g+': '+x[1]])),['go:Berita','Berita'],['go:E-SIN','E-SIN'],['go:SPMB','SPMB']];
+const tombol=(u,go)=>{
+  u=u||(go?'go:'+go:'');
+  const t=TUJUAN().find(x=>x[0]===u);
+  if(t)return`<button class="btn" data-${u.startsWith('go:')?'go':'link'}="${esc(u.slice(u.indexOf(':')+1))}">Selengkapnya</button>`;
+  return url(u)?`<a class="btn" href="${url(u)}" target="_blank" rel="noopener">Selengkapnya</a>`:'<button class="btn" data-link="kosong">Selengkapnya</button>';
+};
+const pilihTujuan=(n,l,v='')=>`<label>${l}: pilih sub menu tujuan<select name="${n}_menu"><option value="">Tidak memilih</option>${TUJUAN().map(x=>`<option value="${esc(x[0])}" ${x[0]===v?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>${field(n,'Atau link website luar (dipakai bila sub menu tidak dipilih)','url',`value="${url(v)?esc(v):''}"`)}`;
 const belah=(label,k,go)=>`<section><div class="belah">${img(C[k+'_foto'])?`<img src="${img(C[k+'_foto'])}" alt="${label}">`:'<div class="gbr">Belum ada foto</div>'}<div><small>${label}</small><h2>${esc(C[k+'_judul'])}</h2><p class="isi">${esc(C[k+'_isi'])}</p>${tombol(C[k+'_link'],go)}</div></div></section>`;
 const fotoList=k=>String(C[k]||'').split('\n').filter(img);
-const galeri=(label,k)=>`<section style="background:var(--c)"><small>${label}</small><h2>${esc(C[k+'_judul'])}</h2><p class="isi">${esc(C[k+'_isi'])}</p><div class="grid empat galeri">${fotoList(k+'_foto').map(u=>`<img src="${img(u)}" alt="${label}">`).join('')||'<div class="gbr">Foto</div>'.repeat(4)}</div></section>`;
+const galeri=(label,k)=>`<section style="background:var(--c)"><small>${label}</small><h2>${esc(C[k+'_judul'])}</h2><p class="isi">${esc(C[k+'_isi'])}</p><div class="grid empat galeri ${k}">${fotoList(k+'_foto').map(u=>`<img src="${img(u)}" alt="${label}">`).join('')||'<div class="gbr">Foto</div>'.repeat(4)}</div></section>`;
 const peta=()=>`<iframe title="Peta sekolah" src="${esc(C.peta.startsWith('https://www.google.com/maps/embed')?C.peta:'https://www.google.com/maps?output=embed&q='+encodeURIComponent('SMP Negeri 6 Ambarawa, '+C.alamat))}" style="width:100%;height:300px;border:0;border-radius:10px" loading="lazy"></iframe><p><a class="btn" target="_blank" rel="noopener" href="${url(C.maps_link)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('SMP Negeri 6 Ambarawa, '+C.alamat)}">Lihat Lokasi di Google Maps</a></p>`;
 const kontak=()=>`<p><b>Alamat:</b> ${esc(C.alamat)}<br><b>Telepon:</b> ${esc(C.telp)||'belum diisi'}<br><b>Email:</b> ${esc(C.email)||'belum diisi'}</p>${C.wa?`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${C.wa.replace(/\D/g,'').replace(/^0/,'62')}">WhatsApp Sekolah</a>`:''}`;
 const teksHal=(judul,t)=>`<section><h2>${judul}</h2><p class="isi" style="text-align:justify">${esc(t.trim())||'Belum diisi.'}</p></section>`;
@@ -330,7 +338,7 @@ const form=(id,title,body,btn)=>`<section><form data-f="${id}" class="card"><h2>
 const cards=a=>`<div class="grid">${a.map(x=>`<div class="card"><h3>${x[0]}</h3>${x[1]}</div>`).join('')}</div>`;
 
 const views={
-Beranda:async()=>{const n=await api('berita').catch(()=>[]);return`${C.pengumuman.trim()?`<div class="run"><span>${esc(C.pengumuman.trim().split('\n').join('  •  '))}</span></div>`:''}<div class="hero">${slides()}<div><h1>${esc(C.slogan)}<br><span style="color:var(--g)">${esc(C.slogan2)}</span></h1><p>Mewujudkan generasi berkarakter, berprestasi, dan peduli lingkungan.</p><button class="btn" data-go="Profil">Kenali Sekolah Kami</button><button class="btn gold" data-go="SPMB">Daftar SPMB</button></div></div>
+Beranda:async()=>{const n=await api('berita').catch(()=>[]);return`${C.pengumuman.trim()?`<div class="run"><span>${esc(C.pengumuman.trim().split('\n').join('  •  '))}</span></div>`:''}<div class="hero">${slides()}<div><h1>${esc(C.slogan)}<br><span style="color:var(--g)">${esc(C.slogan2)}</span></h1><p>Sekolah satu atap yang dekat dengan murid dan keluarga.</p><button class="btn" data-go="Profil">Kenali Sekolah Kami</button><button class="btn gold" data-go="SPMB">Daftar SPMB</button></div></div>
 ${belah('Tentang Kami','tentang','Profil')}
 ${daftarProg().length?`<section><h2>Program Unggulan</h2><div class="grid empat">${daftarProg().map(x=>`<div class="card prog">${img(x.foto)?`<img class="gbr" src="${img(x.foto)}" alt="${esc(x.judul)}">`:'<div class="gbr">Belum ada foto</div>'}<h3>${esc(x.judul)}</h3><p>${esc(x.isi)}</p>${tombol(x.link)}</div>`).join('')}</div></section>`:''}
 ${belah('Guru dan Tenaga Kependidikan','gtk','Guru & Tendik')}
@@ -339,7 +347,6 @@ ${galeri('Fasilitas dan Kehidupan Sekolah','fasilitas')}
 <section><h2>Berita dan Artikel</h2>${news(n.slice(0,3))}<button class="btn" data-go="Berita">Semua Berita</button></section>
 ${C.agenda.trim()?`<section><h2>Agenda Kegiatan</h2>${table(['Tanggal','Kegiatan'],rows(C.agenda))}</section>`:''}
 <section style="background:var(--c)"><h2>Mulai Perjalananmu Bersama Kami</h2><button class="btn gold" data-go="SPMB">Info Pendaftaran SPMB</button><button class="btn" data-go="E-SIN">Kirim Izin E-SIN</button></section>
-${sosial()?`<section><h2>Media Sosial Sekolah</h2>${sosial()}</section>`:''}
 <section><h2>Kunjungi Kami</h2><div class="belah"><div>${kontak()}</div><div>${peta()}</div></div></section>`;},
 Berita:async()=>{const a=await api('berita'),b=a.find(x=>String(x.id)===beritaId);return`<section>${b?artikel(b):`<h2>Portal Berita Kegiatan</h2>${news(a)}`}</section>`;},
 Profil:()=>`<section><h2>Profil dan Makna Logo</h2>${img(C.profil_foto)?`<img src="${img(C.profil_foto)}" alt="Foto sekolah" style="border-radius:10px">`:''}<p class="isi">${esc(C.profil_teks.trim())||esc(C.nama_sekolah)}</p><h3>Makna Logo</h3>${img(C.logo)?`<img src="${img(C.logo)}" alt="Logo sekolah" class="logobesar">`:''}<p class="isi">${esc(C.makna_logo.trim())||'Belum diisi.'}</p></section>`,
@@ -356,9 +363,9 @@ Admin:async()=>{
   const labels={footer_teks:'Kalimat singkat di footer',nama_sekolah:'Nama sekolah',instagram:'Link Instagram sekolah',facebook:'Link Facebook sekolah',tiktok:'Link TikTok sekolah',youtube:'Link YouTube sekolah',kelas:'Daftar kelas (pisahkan koma)',slogan:'Slogan baris 1',slogan2:'Slogan baris 2'};
   const posts=await api('berita');
   admin.pg=await api('pegawai');
-  const isian=(id,judul,list)=>form('isi_'+id,judul,list.map(([k,l,t])=>t==='foto'?(img(C[k])?`<img src="${img(C[k])}" alt="" style="max-height:120px"><label><input type="checkbox" name="h_${k}" style="width:auto"> Hapus foto ini</label>`:'')+pick('f_'+k,l):t==='area'?area(k,l,C[k]):field(k,l,t||'text',`value="${esc(C[k])}"`)).join(''),'Simpan');
+  const isian=(id,judul,list)=>form('isi_'+id,judul,list.map(([k,l,t])=>t==='foto'?(img(C[k])?`<img src="${img(C[k])}" alt="" style="max-height:120px"><label><input type="checkbox" name="h_${k}" style="width:auto"> Hapus foto ini</label>`:'')+pick('f_'+k,l):t==='area'?area(k,l,C[k]):t==='tujuan'?pilihTujuan(k,l,C[k]):field(k,l,t||'text',`value="${esc(C[k])}"`)).join(''),'Simpan');
   return form('logo','Logo Sekolah',(img(C.logo)?`<img src="${img(C.logo)}" alt="Logo saat ini" style="height:90px"><label><input type="checkbox" name="hapus" style="width:auto"> Hapus logo ini</label>`:'<p>Belum ada logo.</p>')+pick('logoFile','Pilih file logo (maks. 5 MB)'),'Simpan Logo')+
-  isian('beranda','Tentang Kami dan Guru di Beranda',[['tentang_judul','Tentang Kami: judul'],['tentang_isi','Tentang Kami: ringkasan','area'],['tentang_link','Tentang Kami: link Selengkapnya (opsional)','url'],['tentang_foto','Tentang Kami: foto','foto'],['gtk_judul','Guru: judul'],['gtk_isi','Guru: ringkasan','area'],['gtk_link','Guru: link Selengkapnya (opsional)','url'],['gtk_foto','Guru: foto','foto']])+
+  isian('beranda','Tentang Kami dan Guru di Beranda',[['tentang_judul','Tentang Kami: judul'],['tentang_isi','Tentang Kami: ringkasan','area'],['tentang_link','Tombol Selengkapnya Tentang Kami','tujuan'],['tentang_foto','Tentang Kami: foto','foto'],['gtk_judul','Guru: judul'],['gtk_isi','Guru: ringkasan','area'],['gtk_link','Tombol Selengkapnya Guru','tujuan'],['gtk_foto','Guru: foto','foto']])+
   isian('prestasi','Teks Prestasi',[['prestasi_judul','Judul'],['prestasi_isi','Isian teks','area']])+formGaleri('Foto Prestasi','prestasi_foto')+
   isian('fasilitas','Teks Fasilitas dan Kehidupan Sekolah',[['fasilitas_judul','Judul'],['fasilitas_isi','Isian teks','area']])+formGaleri('Foto Fasilitas','fasilitas_foto')+
   isian('agenda','Agenda Kegiatan',[['agenda','Agenda (tanggal|kegiatan per baris)','area']])+
@@ -377,7 +384,7 @@ Admin:async()=>{
   form('tampilan','Slide dan Pengumuman','<label>Tambah foto slide (bisa pilih banyak, langsung tampil di Beranda)<input type="file" data-slides accept="image/*" multiple></label><div class="thumbs">'+daftarSlide().map((u,i)=>`<div><img src="${img(u)}" alt="Slide ${i+1}"><button type="button" class="btn" data-buang="${i}">Hapus</button></div>`).join('')+'</div>'+field('linkSlide','Atau tambah lewat link foto','url','')+area('pengumuman','Teks berjalan (satu pengumuman per baris)',C.pengumuman),'Simpan Tampilan')+
   form('pegawai','Data Guru dan Karyawan','<input type="hidden" name="id"><input type="hidden" name="foto">'+'<div data-list>'+barisPg()+'</div><button type="button" class="btn gold" data-row>+ Tambah Baris Pegawai</button><button type="button" class="btn" data-new>Kosongkan Form</button>','Simpan Pegawai')+
   `<section><h3>Daftar Pegawai</h3>${table(['Nama','Jabatan','Guru Mapel','Aksi'],admin.pg.map(x=>[esc(x.nama),esc(x.jabatan),esc(x.mapel||'-'),`<button class="btn gold" data-edit="${esc(x.id)}">Edit</button><button class="btn" data-delp="${esc(x.id)}">Hapus</button>`]))}</section>`+
-  form('berita','Tulis Berita',field('judul','Judul')+field('tanggal','Tanggal','date')+area('ringkasan','Ringkasan untuk Beranda (1 sampai 2 kalimat)','','required maxlength="200"')+area('isi','Berita lengkap','','required')+field('link','Link Selengkapnya (opsional, kosongkan untuk membuka berita lengkap)','url','')+pick('fotoFile','Foto kegiatan (opsional)'),'Terbitkan')+
+  form('berita','Tulis Berita',field('judul','Judul')+field('tanggal','Tanggal','date')+area('ringkasan','Ringkasan untuk Beranda (1 sampai 2 kalimat)','','required maxlength="200"')+area('isi','Berita lengkap','','required')+pilihTujuan('link','Tombol Selengkapnya (kosongkan untuk membuka berita lengkap)')+pick('fotoFile','Foto kegiatan (opsional)'),'Terbitkan')+
   `<section><h3>Berita Terbit</h3>${table(['Tanggal','Judul','Aksi'],posts.map(b=>[esc(b.tanggal),esc(b.judul),`<button class="btn" data-del="${esc(b.id)}">Hapus</button>`]))}</section>`+
   form('config','Pengaturan',Object.keys(labels).map(k=>field(k,labels[k],'text',`value="${esc(C[k])}"`)).join(''),'Simpan')+
   `<section><h3>Data E-SIN</h3>${table(['Tanggal','Nama','Kelas','Orang tua','Alasan','Surat','Status','Aksi'],admin.esin.map(r=>[...[r.tanggal,r.nama,r.kelas,r.ortu,r.alasan].map(esc),lihat(r),esc(r.status),`<button class="btn" data-dele="${esc(r.id)}">Hapus</button>`]))}<h3>Pendaftar SPMB</h3>${table(['Nama','Asal','Orang tua','HP','Alamat'],admin.spmb.map(r=>[r.nama,r.asal,r.ortu,r.hp,r.alamat].map(esc)))}<button class="btn" data-go="Keluar">Keluar</button></section>`;}
@@ -492,6 +499,7 @@ app.addEventListener('submit',async e=>{
     }
     else if(id==='berita'){
       d.foto=d.fotoFile.size?await upload(await kecilkan(d.fotoFile)):'';delete d.fotoFile;
+      d.link=d.link_menu||d.link;delete d.link_menu;
       await api('saveBerita',{berita:d});toast('Berita diterbitkan');
     }
     else if(id==='pegawai'){
@@ -513,7 +521,7 @@ app.addEventListener('submit',async e=>{
       const list=[];
       for(const r of f.querySelectorAll('.prow')){
         const file=r.querySelector('[name=pfoto]').files[0];
-        list.push({judul:r.querySelector('[name=judul]').value,isi:r.querySelector('[name=isi]').value,link:r.querySelector('[name=link]').value,foto:file?await upload(await kecilkan(file)):r.dataset.foto});
+        list.push({judul:r.querySelector('[name=judul]').value,isi:r.querySelector('[name=isi]').value,link:r.querySelector('[name=link_menu]').value||r.querySelector('[name=link]').value,foto:file?await upload(await kecilkan(file)):r.dataset.foto});
       }
       const program=JSON.stringify(list);
       await api('saveConfig',{config:{program}});C.program=program;toast('Program tersimpan');
@@ -538,6 +546,7 @@ app.addEventListener('submit',async e=>{
         else if(!k.startsWith('f_'))config[k]=v;
       }
       for(const [k,v] of Object.entries(d))if(k.startsWith('f_')&&v.size)config[k.slice(2)]=await upload(await kecilkan(v));
+      for(const k of Object.keys(config))if(k.endsWith('_menu')){if(config[k])config[k.slice(0,-5)]=config[k];delete config[k];}
       await api('saveConfig',{config});C={...C,...config};toast('Tersimpan');
     }
     else if(id.startsWith('post_')){
