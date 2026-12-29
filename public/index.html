@@ -338,7 +338,7 @@ const form=(id,title,body,btn)=>`<section><form data-f="${id}" class="card"><h2>
 const cards=a=>`<div class="grid">${a.map(x=>`<div class="card"><h3>${x[0]}</h3>${x[1]}</div>`).join('')}</div>`;
 
 const views={
-Beranda:async()=>{const n=await api('berita').catch(()=>[]);return`${C.pengumuman.trim()?`<div class="run"><span>${esc(C.pengumuman.trim().split('\n').join('  •  '))}</span></div>`:''}<div class="hero">${slides()}<div><h1>${esc(C.slogan)}<br><span style="color:var(--g)">${esc(C.slogan2)}</span></h1><p>Sekolah satu atap yang dekat dengan murid dan keluarga.</p><button class="btn" data-go="Profil">Kenali Sekolah Kami</button><button class="btn gold" data-go="SPMB">Daftar SPMB</button></div></div>
+Beranda:async()=>{const n=await api('berita').catch(()=>[]);return`${C.pengumuman.trim()?`<div class="run"><span>${esc(C.pengumuman.trim().split('\n').join('  •  '))}</span></div>`:''}<div class="hero">${slides()}<div><h1>${esc(C.slogan)}<br><span style="color:var(--g)">${esc(C.slogan2)}</span></h1><p>Mewujudkan generasi berkarakter, berprestasi, dan peduli lingkungan.</p><button class="btn" data-go="Profil">Kenali Sekolah Kami</button><button class="btn gold" data-go="SPMB">Daftar SPMB</button></div></div>
 ${belah('Tentang Kami','tentang','Profil')}
 ${daftarProg().length?`<section><h2>Program Unggulan</h2><div class="grid empat">${daftarProg().map(x=>`<div class="card prog">${img(x.foto)?`<img class="gbr" src="${img(x.foto)}" alt="${esc(x.judul)}">`:'<div class="gbr">Belum ada foto</div>'}<h3>${esc(x.judul)}</h3><p>${esc(x.isi)}</p>${tombol(x.link)}</div>`).join('')}</div></section>`:''}
 ${belah('Guru dan Tenaga Kependidikan','gtk','Guru & Tendik')}
