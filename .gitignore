@@ -1,0 +1,6 @@
+.env*
+.vercel
+.clasp.json
+.clasprc.json
+*.xlsx
+*.csv
